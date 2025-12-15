@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
-import { Image, X, ChevronLeft, ChevronRight } from 'lucide-react'
+import { Image, X, ChevronLeft, ChevronRight, FileText } from 'lucide-react'
 
 // Media items from the public folder
 const defaultMedia = [
@@ -20,28 +20,67 @@ const defaultMedia = [
     src: '/posts/Instagram Post - The Hungry Shopper Safety Check.png',
     color: 'bg-emerald-500' 
   },
+  { 
+    id: 3, 
+    type: 'pamphlet', 
+    title: 'Zero Waste Guide', 
+    description: 'Informational pamphlet with tips and tricks for reducing food waste and saving money',
+    src: '/pamphlets/zerowaste/1.png',
+    images: ['/pamphlets/zerowaste/1.png', '/pamphlets/zerowaste/2.png'],
+    color: 'bg-teal-500' 
+  },
 ]
 
 export default function MediaGallery({ media = defaultMedia }) {
   const [selectedIndex, setSelectedIndex] = useState(null)
+  const [pamphletImageIndex, setPamphletImageIndex] = useState(0)
   const [filter, setFilter] = useState('all')
 
   const filteredMedia = filter === 'all' 
     ? media 
     : media.filter((item) => item.type === filter)
 
-  const openLightbox = (index) => setSelectedIndex(index)
-  const closeLightbox = () => setSelectedIndex(null)
+  const openLightbox = (index) => {
+    setSelectedIndex(index)
+    setPamphletImageIndex(0) // Reset to first image when opening
+  }
+  const closeLightbox = () => {
+    setSelectedIndex(null)
+    setPamphletImageIndex(0)
+  }
   
   const goToPrev = () => {
     setSelectedIndex((prev) => 
       prev === 0 ? filteredMedia.length - 1 : prev - 1
     )
+    setPamphletImageIndex(0)
   }
   
   const goToNext = () => {
     setSelectedIndex((prev) => 
       prev === filteredMedia.length - 1 ? 0 : prev + 1
+    )
+    setPamphletImageIndex(0)
+  }
+
+  // For pamphlets with multiple images
+  const currentItem = selectedIndex !== null ? filteredMedia[selectedIndex] : null
+  const hasPamphletImages = currentItem?.images && currentItem.images.length > 1
+  const currentImageSrc = hasPamphletImages 
+    ? currentItem.images[pamphletImageIndex] 
+    : currentItem?.src
+
+  const goToPrevPamphletImage = (e) => {
+    e.stopPropagation()
+    setPamphletImageIndex((prev) => 
+      prev === 0 ? currentItem.images.length - 1 : prev - 1
+    )
+  }
+
+  const goToNextPamphletImage = (e) => {
+    e.stopPropagation()
+    setPamphletImageIndex((prev) => 
+      prev === currentItem.images.length - 1 ? 0 : prev + 1
     )
   }
 
@@ -70,9 +109,9 @@ export default function MediaGallery({ media = defaultMedia }) {
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           transition={{ duration: 0.5, delay: 0.1 }}
-          className="flex justify-center gap-4 mb-8"
+          className="flex justify-center gap-4 mb-8 flex-wrap"
         >
-          {['all', 'poster', 'social'].map((type) => (
+          {['all', 'poster', 'social', 'pamphlet'].map((type) => (
             <button
               key={type}
               onClick={() => setFilter(type)}
@@ -82,7 +121,7 @@ export default function MediaGallery({ media = defaultMedia }) {
                   : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:bg-gray-200 dark:hover:bg-gray-700'
               }`}
             >
-              {type === 'all' ? 'All' : type === 'poster' ? 'Posters' : 'Social Posts'}
+              {type === 'all' ? 'All' : type === 'poster' ? 'Posters' : type === 'social' ? 'Social Posts' : 'Pamphlets'}
             </button>
           ))}
         </motion.div>
@@ -117,6 +156,15 @@ export default function MediaGallery({ media = defaultMedia }) {
                       <Image className="text-white/50" size={48} />
                     </div>
                   )}
+                  
+                  {/* Multi-page indicator for pamphlets */}
+                  {item.images && item.images.length > 1 && (
+                    <div className="absolute top-3 right-3 flex items-center gap-1 bg-black/60 text-white px-2 py-1 rounded-full text-xs font-medium">
+                      <FileText size={14} />
+                      <span>{item.images.length}</span>
+                    </div>
+                  )}
+                  
                   <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-end">
                     <div className="p-4 text-white opacity-0 group-hover:opacity-100 transition-opacity">
                       <p className="font-medium">{item.title}</p>
@@ -141,7 +189,7 @@ export default function MediaGallery({ media = defaultMedia }) {
             >
               <button
                 onClick={(e) => { e.stopPropagation(); closeLightbox() }}
-                className="absolute top-4 right-4 p-2 text-white/70 hover:text-white transition-colors"
+                className="absolute top-4 right-4 p-2 text-white/70 hover:text-white transition-colors z-10"
               >
                 <X size={32} />
               </button>
@@ -160,17 +208,57 @@ export default function MediaGallery({ media = defaultMedia }) {
                 className="max-w-5xl max-h-[90vh] mx-4 flex flex-col overflow-y-auto"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className="flex-shrink-0">
-                  {filteredMedia[selectedIndex]?.src ? (
-                    <img
-                      src={filteredMedia[selectedIndex].src}
-                      alt={filteredMedia[selectedIndex].title}
-                      className="w-full h-auto max-h-[70vh] object-contain rounded-2xl"
-                    />
+                {/* Image container with pamphlet navigation */}
+                <div className="flex-shrink-0 relative">
+                  {currentImageSrc ? (
+                    <>
+                      <motion.img
+                        key={currentImageSrc}
+                        initial={{ opacity: 0, x: 20 }}
+                        animate={{ opacity: 1, x: 0 }}
+                        transition={{ duration: 0.3 }}
+                        src={currentImageSrc}
+                        alt={currentItem.title}
+                        className="w-full h-auto max-h-[70vh] object-contain rounded-2xl"
+                      />
+                      
+                      {/* Pamphlet image navigation */}
+                      {hasPamphletImages && (
+                        <>
+                          <button
+                            onClick={goToPrevPamphletImage}
+                            className="absolute left-2 top-1/2 -translate-y-1/2 p-2 bg-black/50 hover:bg-black/70 rounded-full text-white transition-colors"
+                          >
+                            <ChevronLeft size={24} />
+                          </button>
+                          <button
+                            onClick={goToNextPamphletImage}
+                            className="absolute right-2 top-1/2 -translate-y-1/2 p-2 bg-black/50 hover:bg-black/70 rounded-full text-white transition-colors"
+                          >
+                            <ChevronRight size={24} />
+                          </button>
+                          
+                          {/* Image indicator dots */}
+                          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 flex gap-2">
+                            {currentItem.images.map((_, idx) => (
+                              <button
+                                key={idx}
+                                onClick={(e) => { e.stopPropagation(); setPamphletImageIndex(idx) }}
+                                className={`w-3 h-3 rounded-full transition-colors ${
+                                  idx === pamphletImageIndex 
+                                    ? 'bg-green-500' 
+                                    : 'bg-white/50 hover:bg-white/80'
+                                }`}
+                              />
+                            ))}
+                          </div>
+                        </>
+                      )}
+                    </>
                   ) : (
-                    <div className={`rounded-2xl ${filteredMedia[selectedIndex]?.color} p-12 text-center`}>
+                    <div className={`rounded-2xl ${currentItem?.color} p-12 text-center`}>
                       <Image size={64} className="mx-auto mb-4 text-white/50" />
-                      <p className="text-xl font-medium text-white">{filteredMedia[selectedIndex]?.title}</p>
+                      <p className="text-xl font-medium text-white">{currentItem?.title}</p>
                     </div>
                   )}
                 </div>
@@ -178,14 +266,15 @@ export default function MediaGallery({ media = defaultMedia }) {
                 {/* Description section */}
                 <div className="mt-6 bg-white dark:bg-gray-800 rounded-2xl p-6 text-center flex-shrink-0">
                   <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
-                    {filteredMedia[selectedIndex]?.title}
+                    {currentItem?.title}
                   </h3>
                   <span className="inline-block px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-full text-sm font-medium mb-3 capitalize">
-                    {filteredMedia[selectedIndex]?.type}
+                    {currentItem?.type}
+                    {hasPamphletImages && ` (${pamphletImageIndex + 1}/${currentItem.images.length})`}
                   </span>
-                  {filteredMedia[selectedIndex]?.description && (
+                  {currentItem?.description && (
                     <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
-                      {filteredMedia[selectedIndex].description}
+                      {currentItem.description}
                     </p>
                   )}
                 </div>
