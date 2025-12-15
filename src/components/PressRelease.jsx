@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { Newspaper, Calendar, X, ExternalLink } from 'lucide-react'
 import Markdown from 'react-markdown'
+import remarkGfm from 'remark-gfm'
 
 // Default press release content in Markdown format (fallback)
 const defaultPressRelease = `
@@ -160,8 +161,8 @@ export default function PressRelease({ content, date, title, filePath = '/press/
 
                 {/* Modal Content */}
                 <div className="overflow-y-auto max-h-[calc(90vh-140px)] p-6 md:p-8">
-                  <div className="prose prose-gray dark:prose-invert max-w-none prose-headings:text-gray-900 dark:prose-headings:text-white prose-p:text-gray-700 dark:prose-p:text-gray-300 prose-strong:text-gray-900 dark:prose-strong:text-white prose-blockquote:border-green-500 prose-blockquote:text-gray-600 dark:prose-blockquote:text-gray-400 prose-a:text-green-600 dark:prose-a:text-green-400 prose-hr:border-gray-200 dark:prose-hr:border-gray-700">
-                    <Markdown>{markdownContent}</Markdown>
+                  <div className="press-content prose prose-lg dark:prose-invert max-w-none">
+                    <Markdown remarkPlugins={[remarkGfm]}>{markdownContent}</Markdown>
                   </div>
                 </div>
               </motion.div>
