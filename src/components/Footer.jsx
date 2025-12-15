@@ -16,7 +16,17 @@ export default function Footer() {
             transition={{ duration: 0.5 }}
           >
             <div className="flex items-center gap-2 mb-4">
-              <div className="w-10 h-10 bg-green-500 rounded-lg flex items-center justify-center">
+              <img 
+                src="/logo.png" 
+                alt="Freshkeep Logo" 
+                className="w-10 h-10 object-contain"
+                onError={(e) => {
+                  // Fallback if logo.png is not found
+                  e.target.style.display = 'none'
+                  e.target.nextSibling.style.display = 'flex'
+                }}
+              />
+              <div className="w-10 h-10 bg-green-500 rounded-lg items-center justify-center" style={{ display: 'none' }}>
                 <span className="text-white font-bold text-xl">F</span>
               </div>
               <span className="font-bold text-2xl">Freshkeep</span>
@@ -61,15 +71,23 @@ export default function Footer() {
           >
             <h3 className="font-semibold text-lg mb-4">Contact</h3>
             <ul className="space-y-3">
-              <li className="flex items-center gap-2 text-gray-400">
-                <Mail size={18} className="text-green-400" />
-                <a href="mailto:hello@freshkeep.com" className="hover:text-green-400 transition-colors">
-                  hello@freshkeep.com
-                </a>
+              <li className="flex items-start gap-2 text-gray-400">
+                <Mail size={18} className="text-green-400 flex-shrink-0 mt-0.5" />
+                <div className="flex flex-col gap-1">
+                  <a href="mailto:guilhermegcruz@ua.pt" className="hover:text-green-400 transition-colors">
+                    guilhermegcruz@ua.pt
+                  </a>
+                  <a href="mailto:alexandradias05@ua.pt" className="hover:text-green-400 transition-colors">
+                    alexandradias05@ua.pt
+                  </a>
+                  <a href="mailto:tiagosc@ua.pt" className="hover:text-green-400 transition-colors">
+                    tiagosc@ua.pt
+                  </a>
+                </div>
               </li>
               <li className="flex items-center gap-2 text-gray-400">
                 <MapPin size={18} className="text-green-400" />
-                <span>Your University Campus</span>
+                <span>Universidade de Aveiro</span>
               </li>
             </ul>
           </motion.div>
@@ -87,11 +105,13 @@ export default function Footer() {
                 { icon: Instagram, href: '#' },
                 { icon: Twitter, href: '#' },
                 { icon: Linkedin, href: '#' },
-                { icon: Github, href: '#' },
+                { icon: Github, href: 'https://github.com/CruzGGC/Freshkeep' },
               ].map((social, index) => (
                 <motion.a
                   key={index}
                   href={social.href}
+                  target={social.href.startsWith('http') ? '_blank' : undefined}
+                  rel={social.href.startsWith('http') ? 'noopener noreferrer' : undefined}
                   className="w-10 h-10 bg-gray-800 rounded-lg flex items-center justify-center text-gray-400 hover:bg-green-600 hover:text-white transition-colors"
                   whileHover={{ scale: 1.1 }}
                   whileTap={{ scale: 0.9 }}

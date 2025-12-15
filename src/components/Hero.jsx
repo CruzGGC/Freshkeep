@@ -26,10 +26,13 @@ export default function Hero() {
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.6 }}
-            className="inline-flex items-center gap-2 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 px-4 py-2 rounded-full text-sm font-medium mb-8"
+            className="flex justify-center mb-8"
           >
-            <Leaf size={16} />
-            <span>Turning Student Kitchens into Savings Accounts</span>
+            <img 
+              src="/logo.png" 
+              alt="Freshkeep Logo" 
+              className="w-48 h-48 sm:w-56 sm:h-56 md:w-64 md:h-64 object-contain"
+            />
           </motion.div>
 
           <motion.h1

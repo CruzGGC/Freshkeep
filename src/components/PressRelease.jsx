@@ -1,7 +1,53 @@
-import { motion } from 'motion/react'
-import { Newspaper, Calendar, ExternalLink } from 'lucide-react'
+import { useState, useEffect } from 'react'
+import { motion, AnimatePresence } from 'motion/react'
+import { Newspaper, Calendar, X, ExternalLink } from 'lucide-react'
+import Markdown from 'react-markdown'
 
-export default function PressRelease({ content, date, title }) {
+// Default press release content in Markdown format (fallback)
+const defaultPressRelease = `
+Default Press Release
+`
+
+export default function PressRelease({ content, date, title, filePath = '/press/500_Mistake.md' }) {
+  const [isModalOpen, setIsModalOpen] = useState(false)
+  const [loadedContent, setLoadedContent] = useState(null)
+  const [isLoading, setIsLoading] = useState(false)
+  
+  // Load markdown from file
+  useEffect(() => {
+    if (filePath && !content) {
+      setIsLoading(true)
+      fetch(filePath)
+        .then(res => {
+          if (!res.ok) throw new Error('File not found')
+          return res.text()
+        })
+        .then(text => {
+          setLoadedContent(text)
+          setIsLoading(false)
+        })
+        .catch(() => {
+          // If file doesn't exist, use default
+          setLoadedContent(defaultPressRelease)
+          setIsLoading(false)
+        })
+    }
+  }, [filePath, content])
+  
+  // Use provided content, loaded content, or default
+  const markdownContent = content || loadedContent || defaultPressRelease
+
+  // Get preview (first ~200 characters, ending at a word boundary)
+  const getPreview = (text) => {
+    const plainText = text.replace(/[#*_>`-]/g, '').replace(/\n+/g, ' ').trim()
+    if (plainText.length <= 200) return plainText
+    const preview = plainText.substring(0, 200)
+    const lastSpace = preview.lastIndexOf(' ')
+    return preview.substring(0, lastSpace) + '...'
+  }
+
+  const preview = getPreview(markdownContent)
+
   return (
     <section id="press" className="py-20 bg-gray-50 dark:bg-gray-800">
       <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -42,36 +88,86 @@ export default function PressRelease({ content, date, title }) {
             </div>
           </div>
 
-          {/* Content */}
+          {/* Content Preview */}
           <div className="p-6 md:p-8">
-            {content ? (
-              <div className="text-gray-700 dark:text-gray-300 leading-relaxed whitespace-pre-wrap">
-                {content}
+            {isLoading ? (
+              <div className="text-gray-500 dark:text-gray-400 animate-pulse">
+                Loading press release...
               </div>
             ) : (
-              <div className="text-gray-700 dark:text-gray-300 leading-relaxed space-y-4">
-                <p>
-                  <strong>FOR IMMEDIATE RELEASE</strong>
-                </p>
-                <p>
-                  <strong>Freshkeep Introduces Revolutionary Platform to Combat Food Waste Among University Students</strong>
-                </p>
-                <p>
-                  Today marks the official launch of Freshkeep, an innovative service designed to transform the way university students manage their kitchens and budgets. With rising living costs and increasing awareness of environmental sustainability, Freshkeep addresses a critical need in the student community.
-                </p>
-                <p>
-                  "We recognized that students often struggle with food waste and overspending on groceries," said the Freshkeep team. "Our mission is to provide practical, accessible solutions that help young people build healthy financial habits while reducing their environmental footprint."
-                </p>
-                <p>
-                  The platform offers meal planning tools, budget tracking, and educational resources specifically tailored for student lifestyles. Early users have reported saving an average of $200 per month on their grocery bills.
-                </p>
-                <p className="text-sm text-gray-500 dark:text-gray-400 pt-4 border-t border-gray-100 dark:border-gray-700">
-                  For more information, please contact us at press@freshkeep.com
-                </p>
-              </div>
+              <>
+                <div className="text-gray-700 dark:text-gray-300 leading-relaxed">
+                  <p>{preview}</p>
+                </div>
+
+                {/* Read Full Button */}
+                <motion.button
+                  onClick={() => setIsModalOpen(true)}
+                  className="mt-6 flex items-center gap-2 text-green-600 dark:text-green-400 font-medium hover:text-green-700 dark:hover:text-green-300 transition-colors"
+                  whileHover={{ scale: 1.05 }}
+                  whileTap={{ scale: 0.95 }}
+                >
+                  <span>Read Full Press Release</span>
+                  <ExternalLink size={18} />
+                </motion.button>
+              </>
             )}
           </div>
         </motion.article>
+
+        {/* Full Press Release Modal */}
+        <AnimatePresence>
+          {isModalOpen && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm"
+              onClick={() => setIsModalOpen(false)}
+            >
+              <motion.div
+                initial={{ scale: 0.95, opacity: 0 }}
+                animate={{ scale: 1, opacity: 1 }}
+                exit={{ scale: 0.95, opacity: 0 }}
+                transition={{ duration: 0.2 }}
+                className="relative w-full max-w-4xl max-h-[90vh] bg-white dark:bg-gray-900 rounded-2xl shadow-2xl overflow-hidden"
+                onClick={(e) => e.stopPropagation()}
+              >
+                {/* Modal Header */}
+                <div className="sticky top-0 z-10 bg-white dark:bg-gray-900 border-b border-gray-200 dark:border-gray-700 p-6">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <div className="flex items-center gap-2 text-green-600 dark:text-green-400 mb-2">
+                        <Newspaper size={20} />
+                        <span className="font-medium text-sm">Official Press Release</span>
+                      </div>
+                      <h3 className="text-2xl md:text-3xl font-bold text-gray-900 dark:text-white pr-8">
+                        {title || 'Freshkeep Launches to Help Students Save Money'}
+                      </h3>
+                      <div className="mt-3 flex items-center gap-2 text-sm text-gray-500 dark:text-gray-400">
+                        <Calendar size={16} />
+                        <span>{date || 'December 15, 2025'}</span>
+                      </div>
+                    </div>
+                    <button
+                      onClick={() => setIsModalOpen(false)}
+                      className="flex-shrink-0 p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors text-gray-500 dark:text-gray-400"
+                    >
+                      <X size={24} />
+                    </button>
+                  </div>
+                </div>
+
+                {/* Modal Content */}
+                <div className="overflow-y-auto max-h-[calc(90vh-140px)] p-6 md:p-8">
+                  <div className="prose prose-gray dark:prose-invert max-w-none prose-headings:text-gray-900 dark:prose-headings:text-white prose-p:text-gray-700 dark:prose-p:text-gray-300 prose-strong:text-gray-900 dark:prose-strong:text-white prose-blockquote:border-green-500 prose-blockquote:text-gray-600 dark:prose-blockquote:text-gray-400 prose-a:text-green-600 dark:prose-a:text-green-400 prose-hr:border-gray-200 dark:prose-hr:border-gray-700">
+                    <Markdown>{markdownContent}</Markdown>
+                  </div>
+                </div>
+              </motion.div>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Additional press mentions placeholder */}
         <motion.div
