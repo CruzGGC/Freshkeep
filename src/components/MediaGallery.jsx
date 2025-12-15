@@ -2,14 +2,24 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'motion/react'
 import { Image, X, ChevronLeft, ChevronRight } from 'lucide-react'
 
-// Default placeholder media items
+// Media items from the public folder
 const defaultMedia = [
-  { id: 1, type: 'poster', title: 'Freshkeep Launch Poster', color: 'bg-green-500' },
-  { id: 2, type: 'social', title: 'Instagram Post - Tips', color: 'bg-emerald-500' },
-  { id: 3, type: 'poster', title: 'Save Money Campaign', color: 'bg-teal-500' },
-  { id: 4, type: 'social', title: 'Student Success Story', color: 'bg-green-600' },
-  { id: 5, type: 'poster', title: 'Zero Waste Week', color: 'bg-lime-500' },
-  { id: 6, type: 'social', title: 'Recipe of the Week', color: 'bg-emerald-600' },
+  { 
+    id: 1, 
+    type: 'poster', 
+    title: 'Is This Your Wallet?', 
+    description: 'Eye-catching campaign poster asking students to reflect on their spending habits and food waste',
+    src: '/posters/Cartaz - IS THIS YOUR WALLET.png',
+    color: 'bg-green-500' 
+  },
+  { 
+    id: 2, 
+    type: 'social', 
+    title: 'The Hungry Shopper Safety Check', 
+    description: 'Instagram post featuring our hungry shopper safety checklist to prevent impulse purchases',
+    src: '/posts/Instagram Post - The Hungry Shopper Safety Check.png',
+    color: 'bg-emerald-500' 
+  },
 ]
 
 export default function MediaGallery({ media = defaultMedia }) {
@@ -100,7 +110,7 @@ export default function MediaGallery({ media = defaultMedia }) {
                     <img
                       src={item.src}
                       alt={item.title}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-contain"
                     />
                   ) : (
                     <div className="absolute inset-0 flex items-center justify-center">
@@ -147,21 +157,36 @@ export default function MediaGallery({ media = defaultMedia }) {
                 initial={{ scale: 0.9 }}
                 animate={{ scale: 1 }}
                 exit={{ scale: 0.9 }}
-                className="max-w-4xl max-h-[80vh] mx-4"
+                className="max-w-5xl max-h-[90vh] mx-4 flex flex-col overflow-y-auto"
                 onClick={(e) => e.stopPropagation()}
               >
-                <div className={`aspect-square w-96 rounded-2xl ${filteredMedia[selectedIndex]?.color} flex items-center justify-center`}>
+                <div className="flex-shrink-0">
                   {filteredMedia[selectedIndex]?.src ? (
                     <img
                       src={filteredMedia[selectedIndex].src}
                       alt={filteredMedia[selectedIndex].title}
-                      className="w-full h-full object-contain rounded-2xl"
+                      className="w-full h-auto max-h-[70vh] object-contain rounded-2xl"
                     />
                   ) : (
-                    <div className="text-center text-white">
-                      <Image size={64} className="mx-auto mb-4 opacity-50" />
-                      <p className="text-xl font-medium">{filteredMedia[selectedIndex]?.title}</p>
+                    <div className={`rounded-2xl ${filteredMedia[selectedIndex]?.color} p-12 text-center`}>
+                      <Image size={64} className="mx-auto mb-4 text-white/50" />
+                      <p className="text-xl font-medium text-white">{filteredMedia[selectedIndex]?.title}</p>
                     </div>
+                  )}
+                </div>
+                
+                {/* Description section */}
+                <div className="mt-6 bg-white dark:bg-gray-800 rounded-2xl p-6 text-center flex-shrink-0">
+                  <h3 className="text-2xl font-bold text-gray-900 dark:text-white mb-2">
+                    {filteredMedia[selectedIndex]?.title}
+                  </h3>
+                  <span className="inline-block px-3 py-1 bg-green-100 dark:bg-green-900/30 text-green-700 dark:text-green-400 rounded-full text-sm font-medium mb-3 capitalize">
+                    {filteredMedia[selectedIndex]?.type}
+                  </span>
+                  {filteredMedia[selectedIndex]?.description && (
+                    <p className="text-gray-600 dark:text-gray-300 leading-relaxed">
+                      {filteredMedia[selectedIndex].description}
+                    </p>
                   )}
                 </div>
               </motion.div>

@@ -47,7 +47,17 @@ export default function Header() {
             whileHover={{ scale: 1.05 }}
             whileTap={{ scale: 0.95 }}
           >
-            <div className="w-8 h-8 bg-green-500 rounded-lg flex items-center justify-center">
+            <img 
+              src="/logo.png" 
+              alt="Freshkeep Logo" 
+              className="w-8 h-8 object-contain"
+              onError={(e) => {
+                // Fallback if logo.png is not found
+                e.target.style.display = 'none'
+                e.target.nextSibling.style.display = 'flex'
+              }}
+            />
+            <div className="w-8 h-8 bg-green-500 rounded-lg items-center justify-center" style={{ display: 'none' }}>
               <span className="text-white font-bold text-lg">F</span>
             </div>
             <span className="font-bold text-xl text-gray-900 dark:text-white">Freshkeep</span>
